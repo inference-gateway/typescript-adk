@@ -1,6 +1,6 @@
 // Code generated from A2A schema. DO NOT EDIT.
 //
-// Source: https://github.com/inference-gateway/schemas/blob/v1.14.1/a2a/a2a-schema.json
+// Source: https://github.com/inference-gateway/schemas/blob/v1.15.1/a2a/a2a-schema.json
 // Regenerate with: pnpm generate:types
 
 export type A2AMethod =
@@ -500,46 +500,37 @@ export interface ImplicitOAuthFlow {
 }
 
 /**
- * A JSON-RPC 2.0 error object; A2A error codes are mapped in spec section 5.4.
- *  Hand-written by inference-gateway, not part of the official a2a.proto, which does not model
- *  the JSON-RPC binding.
+ * A JSON-RPC 2.0 error object - A2A error codes are mapped in spec section 5.4.
+ *  `code` is e.g. -32601 for an unknown method, `message` is a short description of the error
+ *  and `data` carries additional information about it.
+ *  Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding.
  */
 export interface JSONRPCError {
-  /**
-   * The error code, e.g. -32601 for an unknown method.
-   */
   code: number;
   data?: Value;
-  /**
-   * A short description of the error.
-   */
   message: string;
 }
 
 /**
  * A JSON-RPC 2.0 response reporting a failed A2A method call (A2A spec section 9.5).
- *  Hand-written by inference-gateway, not part of the official a2a.proto, which does not model
- *  the JSON-RPC binding.
+ *  `jsonrpc` is always "2.0" and `id` is the id of the request this response answers, or null
+ *  when it could not be read.
+ *  Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding.
  */
 export interface JSONRPCErrorResponse {
   error: JSONRPCError;
   id: Value;
-  /**
-   * The JSON-RPC version, always "2.0".
-   */
   jsonrpc: string;
 }
 
 /**
  * A JSON-RPC 2.0 request to an A2A agent (A2A spec section 9.3).
- *  Hand-written by inference-gateway, not part of the official a2a.proto, which does not model
- *  the JSON-RPC binding.
+ *  `jsonrpc` is always "2.0". `id` is a string, a number or null, and is omitted for notifications.
+ *  `params` carries the method's request message, e.g. a SendMessageRequest for SendMessage.
+ *  Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding.
  */
 export interface JSONRPCRequest {
   id?: Value;
-  /**
-   * The JSON-RPC version, always "2.0".
-   */
   jsonrpc: string;
   method: A2AMethod;
   params?: Struct;
@@ -547,14 +538,12 @@ export interface JSONRPCRequest {
 
 /**
  * A JSON-RPC 2.0 response carrying the result of an A2A method (A2A spec section 9).
- *  Hand-written by inference-gateway, not part of the official a2a.proto, which does not model
- *  the JSON-RPC binding.
+ *  `jsonrpc` is always "2.0" and `id` is the id of the request this response answers.
+ *  `result` carries the method's response message, e.g. a Task for GetTask.
+ *  Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding.
  */
 export interface JSONRPCSuccessResponse {
   id: Value;
-  /**
-   * The JSON-RPC version, always "2.0".
-   */
   jsonrpc: string;
   result: Value;
 }
