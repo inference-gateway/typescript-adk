@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.22.0](https://github.com/inference-gateway/typescript-adk/compare/v0.21.1...v0.22.0) (2026-12-05)
+
+### ✨ Features
+
+* sync generated types with schemas v1.14.0 ([#302](https://github.com/inference-gateway/typescript-adk/issues/302)) ([584b377](https://github.com/inference-gateway/typescript-adk/commit/584b3771f2931119501298952a6707f092b8adb0))
+* sync generated types with schemas v1.14.1 ([#308](https://github.com/inference-gateway/typescript-adk/issues/308)) ([cef2e39](https://github.com/inference-gateway/typescript-adk/commit/cef2e398b9b261b4fd18ed2a3697247f8f8cad87))
+
+### 👷 CI
+
+* align Dependabot schedule and grouping ([#305](https://github.com/inference-gateway/typescript-adk/issues/305)) ([cf6a111](https://github.com/inference-gateway/typescript-adk/commit/cf6a11149cffafc0fb9ebc936552bb5fa761d634))
+* set up orchestrators from repos.yaml ([#307](https://github.com/inference-gateway/typescript-adk/issues/307)) ([a04a264](https://github.com/inference-gateway/typescript-adk/commit/a04a264423c4bfa93aaf3d48abcfcd4d1009074e))
+
+### 📚 Documentation
+
+* refresh AGENTS.md for TCK job, schemas-sync task, and current architecture ([#309](https://github.com/inference-gateway/typescript-adk/issues/309)) ([e393067](https://github.com/inference-gateway/typescript-adk/commit/e393067d32f4ec0195630741ff242e12cb8d8fcf))
+* sync generated types with schemas v1.15.1 ([#313](https://github.com/inference-gateway/typescript-adk/issues/313)) ([2b22427](https://github.com/inference-gateway/typescript-adk/commit/2b224278904bb81e16cc6ed912c52975cd01d697))
+
+### 🔧 Miscellaneous
+
+* **deps:** bump claude-code 2.1.308 -> 2.1.318 ([#301](https://github.com/inference-gateway/typescript-adk/issues/301)) ([27f7c56](https://github.com/inference-gateway/typescript-adk/commit/27f7c562261d642b28ea1e6f7e1044fba501d81f))
+* **deps:** bump flox dependencies to latest ([#303](https://github.com/inference-gateway/typescript-adk/issues/303)) ([742e81e](https://github.com/inference-gateway/typescript-adk/commit/742e81e00a05e891efc90fcc7ceb7f34edea54bc))
+* **deps:** bump flox dependencies to latest ([#304](https://github.com/inference-gateway/typescript-adk/issues/304)) ([3b1a64a](https://github.com/inference-gateway/typescript-adk/commit/3b1a64a9a73ca95b52abd96b953a06b531e334a1))
+* **deps:** bump the github-actions group with 2 updates ([#310](https://github.com/inference-gateway/typescript-adk/issues/310)) ([08d7e31](https://github.com/inference-gateway/typescript-adk/commit/08d7e312e57269bdd3be93054d4b553c28919a66))
+* **deps:** bump the npm group with 10 updates ([#311](https://github.com/inference-gateway/typescript-adk/issues/311)) ([39b279f](https://github.com/inference-gateway/typescript-adk/commit/39b279f845f26c96149528a987c936083d768df1))
+* **deps:** bump the npm group with 18 updates ([#306](https://github.com/inference-gateway/typescript-adk/issues/306)) ([2bb8be5](https://github.com/inference-gateway/typescript-adk/commit/2bb8be52753d830cb6a88c3e3e6c84aa50b37097))
+* **deps:** bump the npm group with 9 updates ([#312](https://github.com/inference-gateway/typescript-adk/issues/312)) ([2c393a9](https://github.com/inference-gateway/typescript-adk/commit/2c393a97f965412e0ae3ce4816ae78b766b45a67))
+
 ## [0.21.1](https://github.com/inference-gateway/typescript-adk/compare/v0.21.0...v0.21.1) (2026-11-10)
 
 ### 🔧 Miscellaneous
