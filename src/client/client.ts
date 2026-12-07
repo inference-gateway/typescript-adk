@@ -1,4 +1,5 @@
 import pkg from '../../package.json' with { type: 'json' };
+import { composeSignals } from '../internal/abort.js';
 import { hasCredentials } from '../internal/url.js';
 import { createTLSFetch, type ClientTLSConfig } from '../tls/index.js';
 import type {
@@ -158,15 +159,6 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 function stripTrailingSlash(url: string): string {
   return url.endsWith('/') ? url.slice(0, -1) : url;
-}
-
-function composeSignals(
-  ...signals: (AbortSignal | undefined)[]
-): AbortSignal | undefined {
-  const defined = signals.filter((s): s is AbortSignal => s !== undefined);
-  if (defined.length === 0) return undefined;
-  if (defined.length === 1) return defined[0];
-  return AbortSignal.any(defined);
 }
 
 /**

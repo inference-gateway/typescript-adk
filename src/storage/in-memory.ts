@@ -54,7 +54,7 @@ export class InMemoryTaskStorage implements TaskStorage {
 
   dequeue(signal?: AbortSignal): Promise<ManagedTask> {
     if (signal?.aborted === true) {
-      return Promise.reject(this.abortReason(signal));
+      return Promise.reject(signal.reason);
     }
 
     const head = this.queue.shift();
@@ -78,7 +78,7 @@ export class InMemoryTaskStorage implements TaskStorage {
         if (idx >= 0) {
           this.waiters.splice(idx, 1);
         }
-        reject(this.abortReason(signal));
+        reject(signal.reason);
       };
       signal.addEventListener('abort', onAbort, { once: true });
       waiter.cleanup = (): void => {
@@ -318,9 +318,5 @@ export class InMemoryTaskStorage implements TaskStorage {
     if (set.size === 0) {
       this.contextIndex.delete(contextId);
     }
-  }
-
-  private abortReason(signal: AbortSignal): unknown {
-    return signal.reason ?? new DOMException('Aborted', 'AbortError');
   }
 }
