@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 /**
  * Thrown when TLS configuration is invalid or required cert/key material
  * cannot be loaded from disk.
@@ -13,5 +15,20 @@ export class TLSConfigError extends Error {
     if (cause !== undefined) {
       (this as { cause?: unknown }).cause = cause;
     }
+  }
+}
+
+/**
+ * Reads PEM material from disk, wrapping any `fs` failure in a
+ * {@link TLSConfigError} that names the config field and keeps the cause.
+ */
+export function readPem(path: string, field: string): Buffer {
+  try {
+    return readFileSync(path);
+  } catch (err) {
+    throw new TLSConfigError(
+      `failed to read TLS ${field} from ${path}: ${(err as Error).message}`,
+      err
+    );
   }
 }

@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
 import type { ServerOptions as HttpsServerOptions } from 'node:https';
 import type { SecureVersion } from 'node:tls';
 import { parseEnvBool } from '../internal/env.js';
-import { TLSConfigError } from './errors.js';
+import { readPem, TLSConfigError } from './errors.js';
 
 /**
  * Env var read by {@link loadServerTLSConfigFromEnv} as the master toggle.
@@ -163,15 +162,4 @@ export function loadServerTLSConfigFromEnv(
   }
 
   return config as unknown as ServerTLSConfig;
-}
-
-function readPem(path: string, field: string): Buffer {
-  try {
-    return readFileSync(path);
-  } catch (err) {
-    throw new TLSConfigError(
-      `failed to read TLS ${field} from ${path}: ${(err as Error).message}`,
-      err
-    );
-  }
 }
