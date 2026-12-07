@@ -4,7 +4,6 @@ import { NOOP_LOGGER, type Logger as LoggingLogger } from '../logging/index.js';
 import {
   JSONRPC_VERSION,
   type JSONRPCErrorResponse,
-  type JSONRPCId,
 } from '../server/jsonrpc.js';
 import type { AuthConfig } from './config.js';
 import { isAuthConfigComplete } from './config.js';
@@ -96,16 +95,11 @@ export class OIDCAuthenticator implements Authenticator {
       const header = c.req.header('Authorization');
       if (header === undefined || header.length === 0) {
         this.logger.warn('auth: missing authorization header');
-        return jsonRpcUnauthorized(
-          c,
-          'missing authorization header',
-          'missing'
-        );
+        return jsonRpcUnauthorized('missing authorization header', 'missing');
       }
       if (!header.startsWith('Bearer ')) {
         this.logger.warn('auth: invalid authorization header format');
         return jsonRpcUnauthorized(
-          c,
           'invalid authorization header format',
           'malformed'
         );
@@ -128,10 +122,10 @@ export class OIDCAuthenticator implements Authenticator {
           this.logger.warn(
             `auth: token rejected (${err.reason}): ${err.message}`
           );
-          return jsonRpcUnauthorized(c, err.message, err.reason);
+          return jsonRpcUnauthorized(err.message, err.reason);
         }
         this.logger.error('auth: unexpected verification error', err);
-        return jsonRpcUnauthorized(c, 'token verification failed', 'unknown');
+        return jsonRpcUnauthorized('token verification failed', 'unknown');
       }
     };
   }
@@ -218,15 +212,13 @@ export async function createAuthenticator(
   return new OIDCAuthenticator(verifier, options.logger ?? NOOP_LOGGER);
 }
 
-function jsonRpcUnauthorized(
-  c: Context,
-  message: string,
-  reason: string
-): Response {
-  const id = extractRequestId(c);
+/**
+ * Build the 401 JSON-RPC error envelope. The id is `null` because the middleware runs before the body is read (JSON-RPC 2.0 section 5).
+ */
+function jsonRpcUnauthorized(message: string, reason: string): Response {
   const body: JSONRPCErrorResponse = {
     jsonrpc: JSONRPC_VERSION,
-    id,
+    id: null,
     error: {
       code: AUTHENTICATION_REQUIRED_ERROR_CODE,
       message,
@@ -240,24 +232,4 @@ function jsonRpcUnauthorized(
       'WWW-Authenticate': 'Bearer',
     },
   });
-}
-
-/**
- * Best-effort extraction of the JSON-RPC request id so the 401 error envelope
- * can be correlated to the request the client sent. The middleware never
- * consumes the body for the success path, so a synchronous peek isn't
- * possible; we use whatever Hono has buffered, which in practice means we
- * report `null` when the body hasn't been read yet. That's spec-compliant -
- * JSON-RPC 2.0 §5 allows `id: null` when the id can't be detected.
- */
-function extractRequestId(c: Context): JSONRPCId {
-  const cached: unknown = c.get('__authParsedId');
-  if (
-    cached === null ||
-    typeof cached === 'string' ||
-    typeof cached === 'number'
-  ) {
-    return cached;
-  }
-  return null;
 }
