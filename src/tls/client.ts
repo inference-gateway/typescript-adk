@@ -1,9 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { Agent, request as httpsRequest } from 'node:https';
 import type { RequestOptions as HttpsRequestOptions } from 'node:https';
 import { URL } from 'node:url';
 import { parseEnvBool } from '../internal/env.js';
-import { TLSConfigError } from './errors.js';
+import { readPem, TLSConfigError } from './errors.js';
 
 /**
  * Env var paths used by {@link loadClientTLSConfigFromEnv}. These mirror the
@@ -125,13 +124,13 @@ export function createTLSHttpsAgent(config: ClientTLSConfig): Agent {
   }
   const opts: ConstructorParameters<typeof Agent>[0] = { keepAlive: true };
   if (config.certPath !== undefined) {
-    opts.cert = readPem(config.certPath, 'certPath');
+    opts.cert = readPem(config.certPath, 'client certPath');
   }
   if (config.keyPath !== undefined) {
-    opts.key = readPem(config.keyPath, 'keyPath');
+    opts.key = readPem(config.keyPath, 'client keyPath');
   }
   if (config.caPath !== undefined) {
-    opts.ca = readPem(config.caPath, 'caPath');
+    opts.ca = readPem(config.caPath, 'client caPath');
   }
   if (config.passphrase !== undefined) {
     opts.passphrase = config.passphrase;
@@ -262,17 +261,6 @@ export function createTLSFetch(config: ClientTLSConfig): TLSFetch {
       req.end();
     });
   };
-}
-
-function readPem(path: string, field: string): Buffer {
-  try {
-    return readFileSync(path);
-  } catch (err) {
-    throw new TLSConfigError(
-      `failed to read client TLS ${field} from ${path}: ${(err as Error).message}`,
-      err
-    );
-  }
 }
 
 function normalizeHeaders(
