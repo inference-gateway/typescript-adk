@@ -16,6 +16,7 @@ import {
   type StreamingExecutorContext,
   type StreamingTaskExecutor,
 } from '../../src/server/index.js';
+import { parseDurationMs } from '../../src/internal/env.js';
 import { InMemoryTaskStorage } from '../../src/storage/index.js';
 import type { Message, StreamResponse } from '../../src/types/index.js';
 
@@ -769,6 +770,24 @@ describe('createMessageStreamHandler', () => {
         })
       ).not.toThrow();
     });
+
+    it.each([
+      ['1m30s', 90_000],
+      ['1h', 3_600_000],
+    ])(
+      'accepts Go-style %s (%i ms) like the MCP intervals do',
+      (raw, expectedMs) => {
+        expect(parseDurationMs(raw, Number.NaN)).toBe(expectedMs);
+        expect(() =>
+          createMessageStreamHandler({
+            storage: new InMemoryTaskStorage(),
+            executor: emptyExecutor(),
+            env: { [STREAMING_STATUS_UPDATE_INTERVAL_ENV]: raw },
+            heartbeatMs: 0,
+          })
+        ).not.toThrow();
+      }
+    );
 
     it('throws when the env var is unparseable', () => {
       const storage = new InMemoryTaskStorage();

@@ -8,6 +8,7 @@ import {
   type ManagedTaskState,
   type ManagedTaskStatus,
 } from '../agent/task.js';
+import { parseDurationMs } from '../internal/env.js';
 import type { TaskStorage } from '../storage/task-storage.js';
 import type {
   A2AMethod,
@@ -60,9 +61,9 @@ export const MESSAGE_STREAM_METHOD = 'SendStreamingMessage' satisfies A2AMethod;
 /**
  * Name of the environment variable that controls how often a periodic
  * `task.status.changed` event is re-emitted while a streaming task is in
- * progress. Must parse as a positive integer number of milliseconds, or as a
- * Go-style duration with a trailing `ms` / `s` / `m` unit (e.g. `500ms`, `1s`,
- * `2m`). `0` disables periodic status updates entirely.
+ * progress. Must parse as a non-negative integer number of milliseconds, or as
+ * a Go-style duration with `ms` / `s` / `m` / `h` units (e.g. `500ms`, `1s`,
+ * `1m30s`, `1h`). `0` disables periodic status updates entirely.
  */
 export const STREAMING_STATUS_UPDATE_INTERVAL_ENV =
   'STREAMING_STATUS_UPDATE_INTERVAL';
@@ -934,37 +935,16 @@ function resolveStatusUpdateInterval(
   if (raw === undefined || raw.length === 0) {
     return DEFAULT_STREAMING_STATUS_UPDATE_INTERVAL_MS;
   }
-  const parsed = parseDurationMs(raw);
-  if (parsed === undefined) {
+  const trimmed = raw.trim();
+  const parsed = /^\d+$/.test(trimmed)
+    ? Number(trimmed)
+    : parseDurationMs(trimmed, Number.NaN);
+  if (!Number.isInteger(parsed) || parsed < 0) {
     throw new TypeError(
-      `${STREAMING_STATUS_UPDATE_INTERVAL_ENV} must be a non-negative integer (ms) or a duration with a ms/s/m suffix (got ${JSON.stringify(raw)})`
+      `${STREAMING_STATUS_UPDATE_INTERVAL_ENV} must be a non-negative integer (ms) or a Go-style duration with ms/s/m/h units, e.g. 1s or 1m30s (got ${JSON.stringify(raw)})`
     );
   }
   return parsed;
-}
-
-function parseDurationMs(raw: string): number | undefined {
-  const trimmed = raw.trim();
-  const match =
-    /^(?<value>\d+(?:\.\d+)?)(?<unit>ms|s|m)?$/.exec(trimmed) ?? null;
-  if (match === null || match.groups === undefined) {
-    return undefined;
-  }
-  const value = Number(match.groups['value']);
-  if (!Number.isFinite(value) || value < 0) {
-    return undefined;
-  }
-  const unit = match.groups['unit'] ?? 'ms';
-  const ms =
-    unit === 'ms'
-      ? value
-      : unit === 's'
-        ? value * 1000
-        : /* unit === 'm' */ value * 60 * 1000;
-  if (!Number.isInteger(ms)) {
-    return undefined;
-  }
-  return ms;
 }
 
 function defaultNow(): Date {
