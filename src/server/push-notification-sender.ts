@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import pkg from '../../package.json' with { type: 'json' };
+import { composeSignals } from '../internal/abort.js';
 import {
   USAGE_EXTENSION_URI,
   withoutExtension,
@@ -490,15 +491,6 @@ function computeBackoffDelay(
     return 0;
   }
   return Math.min(config.initialDelayMs * 2 ** attempt, config.maxDelayMs);
-}
-
-function composeSignals(
-  ...signals: (AbortSignal | undefined)[]
-): AbortSignal | undefined {
-  const defined = signals.filter((s): s is AbortSignal => s !== undefined);
-  if (defined.length === 0) return undefined;
-  if (defined.length === 1) return defined[0];
-  return AbortSignal.any(defined);
 }
 
 function signalReasonAsError(signal: AbortSignal): Error {

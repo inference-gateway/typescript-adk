@@ -326,7 +326,7 @@ export class RedisTaskStorage implements TaskStorage {
 
   dequeue(signal?: AbortSignal): Promise<ManagedTask> {
     if (signal?.aborted === true) {
-      return Promise.reject(abortReason(signal));
+      return Promise.reject(signal.reason);
     }
     if (this.closed) {
       return Promise.reject(new TaskStorageError('storage disconnected'));
@@ -354,7 +354,7 @@ export class RedisTaskStorage implements TaskStorage {
         if (idx >= 0) {
           this.waiters.splice(idx, 1);
         }
-        reject(abortReason(signal));
+        reject(signal.reason);
       };
       signal.addEventListener('abort', onAbort, { once: true });
       waiter.cleanup = (): void => {
@@ -811,10 +811,6 @@ function serializeTask(task: ManagedTask): string {
 
 function deserializeTask(raw: string): ManagedTask {
   return JSON.parse(raw) as ManagedTask;
-}
-
-function abortReason(signal: AbortSignal): unknown {
-  return signal.reason ?? new DOMException('Aborted', 'AbortError');
 }
 
 function noop(): void {}
