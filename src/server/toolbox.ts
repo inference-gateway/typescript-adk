@@ -2,12 +2,12 @@ import { Ajv, type ErrorObject, type ValidateFunction } from 'ajv';
 import { context as otelContext, propagation, trace } from '@opentelemetry/api';
 import type { ArtifactService } from '../artifacts/artifact-service.js';
 import type { ManagedTask } from '../agent/task.js';
+import { NOOP_LOGGER, type Logger } from '../logging/index.js';
 import type { Artifact, Struct } from '../types/generated/a2a.js';
 import {
   TELEMETRY_INSTRUMENTATION_NAME,
   recordSpanError,
 } from '../telemetry/index.js';
-import { NOOP_LOGGER, type Logger } from './server-builder.js';
 
 /**
  * Reserved tool name the handler intercepts to pause a task awaiting user

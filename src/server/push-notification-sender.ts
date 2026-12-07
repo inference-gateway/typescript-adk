@@ -10,7 +10,7 @@ import type {
   TaskPushNotificationConfig,
   Task,
 } from '../types/generated/a2a.js';
-import type { Logger } from './server-builder.js';
+import { NOOP_LOGGER, type Logger } from '../logging/index.js';
 
 /**
  * `fetch`-compatible function signature accepted by the sender. Mirrors the
@@ -508,18 +508,3 @@ function signalReasonAsError(signal: AbortSignal): Error {
     typeof reason === 'string' && reason.length > 0 ? reason : 'aborted'
   );
 }
-
-const NOOP_LOGGER: Logger = Object.freeze({
-  debug: () => {
-    // noop
-  },
-  info: () => {
-    // noop
-  },
-  warn: () => {
-    // noop
-  },
-  error: () => {
-    // noop
-  },
-});

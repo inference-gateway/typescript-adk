@@ -9,6 +9,7 @@ import {
   type Callbacks,
 } from '../agent/callbacks.js';
 import { TASK_STATE, isTerminal, type ManagedTask } from '../agent/task.js';
+import { NOOP_LOGGER, type Logger } from '../logging/index.js';
 import type { Message, Struct } from '../types/generated/a2a.js';
 import {
   DEFAULT_MAX_CONVERSATION_HISTORY,
@@ -31,7 +32,6 @@ import type {
   StreamingTaskEvent,
   StreamingTaskExecutor,
 } from './message-stream.js';
-import { NOOP_LOGGER, type Logger } from './server-builder.js';
 import { createToolContext, drainPendingArtifacts } from './toolbox.js';
 
 /** Constructor options for {@link DefaultStreamingTaskHandler}. */

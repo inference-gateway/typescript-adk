@@ -18,13 +18,13 @@ import {
   EXECUTION_STATS_METADATA_KEY,
   USAGE_METADATA_KEY,
 } from '../agent/usage-extension.js';
+import { NOOP_LOGGER, type Logger } from '../logging/index.js';
 import type {
   Artifact,
   Message,
   Part,
   Struct,
 } from '../types/generated/a2a.js';
-import { NOOP_LOGGER, type Logger } from './server-builder.js';
 import type {
   BackgroundTaskContext,
   BackgroundTaskHandler,
